@@ -47,6 +47,13 @@ class Tools {
             config.xmllint = 'xmllint';
         if (typeof config.openssl == "undefined")
             config.openssl = null;
+        // TLS da SEFAZ (fork PAC): verifica o certificado do servidor por padrão.
+        // Produção da SEFAZ-GO usa cadeia ICP-Brasil, que o Node não traz: passe
+        // a raiz em config.ca (PEM) ou use NODE_EXTRA_CA_CERTS. config.tlsInseguro=true
+        // volta ao comportamento antigo (rejectUnauthorized:false).
+        config.tls = config.tlsInseguro === true
+            ? { rejectUnauthorized: false }
+            : { rejectUnauthorized: true, ...(config.ca ? { ca: config.ca } : {}) };
         //Configurar certificado
         __classPrivateFieldSet(this, _Tools_config, config, "f");
         __classPrivateFieldSet(this, _Tools_cert, certificado, "f");
@@ -105,7 +112,7 @@ class Tools {
                             'Content-Type': 'application/soap+xml; charset=utf-8',
                             'Content-Length': Buffer.byteLength(xmlSing, 'utf8'),
                         },
-                        rejectUnauthorized: false
+                        ...__classPrivateFieldGet(this, _Tools_config, "f").tls
                     },
                     ...await __classPrivateFieldGet(this, _Tools_instances, "m", _Tools_certTools).call(this)
                 }, (res) => {
@@ -180,7 +187,7 @@ class Tools {
                             'Content-Type': 'application/soap+xml; charset=utf-8',
                             'Content-Length': Buffer.byteLength(xmlLote, 'utf8'),
                         },
-                        rejectUnauthorized: false
+                        ...__classPrivateFieldGet(this, _Tools_config, "f").tls
                     },
                     ...await __classPrivateFieldGet(this, _Tools_instances, "m", _Tools_certTools).call(this)
                 }, (res) => {
@@ -312,7 +319,7 @@ class Tools {
                         'Content-Type': 'application/soap+xml; charset=utf-8',
                         'Content-Length': Buffer.byteLength(xml, 'utf8'),
                     },
-                    rejectUnauthorized: false,
+                    ...__classPrivateFieldGet(this, _Tools_config, "f").tls,
                     ...await __classPrivateFieldGet(this, _Tools_instances, "m", _Tools_certTools).call(this)
                 }, (res) => {
                     let data = '';
@@ -424,7 +431,7 @@ class Tools {
                                 'Content-Type': 'application/soap+xml; charset=utf-8',
                                 'Content-Length': Buffer.byteLength(xmlSing, 'utf8'),
                             },
-                            rejectUnauthorized: false,
+                            ...__classPrivateFieldGet(this, _Tools_config, "f").tls,
                         },
                         ...await __classPrivateFieldGet(this, _Tools_instances, "m", _Tools_certTools).call(this)
                     }, (res) => {
@@ -521,7 +528,7 @@ class Tools {
                             'Content-Type': 'application/soap+xml; charset=utf-8',
                             'Content-Length': Buffer.byteLength(xmlSing, 'utf8'),
                         },
-                        rejectUnauthorized: false
+                        ...__classPrivateFieldGet(this, _Tools_config, "f").tls
                     },
                     ...await __classPrivateFieldGet(this, _Tools_instances, "m", _Tools_certTools).call(this)
                 }, (res) => {
@@ -601,7 +608,7 @@ class Tools {
                             'Content-Length': Buffer.byteLength(xml, 'utf8'),
                             'SOAPAction': 'http://www.portalfiscal.inf.br/nfe/wsdl/NfeStatusServico4/nfeStatusServicoNF'
                         },
-                        rejectUnauthorized: false
+                        ...__classPrivateFieldGet(this, _Tools_config, "f").tls
                     },
                     ...await __classPrivateFieldGet(this, _Tools_instances, "m", _Tools_certTools).call(this)
                 }, (res) => {

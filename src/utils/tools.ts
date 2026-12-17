@@ -54,6 +54,13 @@ class Tools {
         if (typeof config.timeout == "undefined") config.timeout = 30;
         if (typeof config.xmllint == "undefined") config.xmllint = 'xmllint';
         if (typeof config.openssl == "undefined") config.openssl = null;
+        // TLS da SEFAZ (fork PAC): verifica o certificado do servidor por padrão.
+        // Produção da SEFAZ-GO usa cadeia ICP-Brasil, que o Node não traz: passe
+        // a raiz em config.ca (PEM) ou use NODE_EXTRA_CA_CERTS. config.tlsInseguro=true
+        // volta ao comportamento antigo (rejectUnauthorized:false).
+        config.tls = config.tlsInseguro === true
+            ? { rejectUnauthorized: false }
+            : { rejectUnauthorized: true, ...(config.ca ? { ca: config.ca } : {}) };
 
         //Configurar certificado
         this.#config = config;
@@ -117,7 +124,7 @@ class Tools {
                             'Content-Type': 'application/soap+xml; charset=utf-8',
                             'Content-Length': Buffer.byteLength(xmlSing, 'utf8'),
                         },
-                        rejectUnauthorized: false
+                        ...this.#config.tls
                     },
                     ...await this.#certTools()
                 }, (res) => {
@@ -192,7 +199,7 @@ class Tools {
                             'Content-Type': 'application/soap+xml; charset=utf-8',
                             'Content-Length': Buffer.byteLength(xmlLote, 'utf8'),
                         },
-                        rejectUnauthorized: false
+                        ...this.#config.tls
                     },
                     ...await this.#certTools()
                 }, (res) => {
@@ -394,7 +401,7 @@ class Tools {
                         'Content-Type': 'application/soap+xml; charset=utf-8',
                         'Content-Length': Buffer.byteLength(xml, 'utf8'),
                     },
-                    rejectUnauthorized: false,
+                    ...this.#config.tls,
                     ...await this.#certTools()
                 }, (res) => {
                     let data = '';
@@ -504,7 +511,7 @@ class Tools {
                                 'Content-Type': 'application/soap+xml; charset=utf-8',
                                 'Content-Length': Buffer.byteLength(xmlSing, 'utf8'),
                             },
-                            rejectUnauthorized: false,
+                            ...this.#config.tls,
                         },
                         ...await this.#certTools()
                     }, (res) => {
@@ -605,7 +612,7 @@ class Tools {
                             'Content-Type': 'application/soap+xml; charset=utf-8',
                             'Content-Length': Buffer.byteLength(xmlSing, 'utf8'),
                         },
-                        rejectUnauthorized: false
+                        ...this.#config.tls
                     },
                     ...await this.#certTools()
                 }, (res) => {
@@ -701,7 +708,7 @@ class Tools {
                             'Content-Length': Buffer.byteLength(xml, 'utf8'),
                             'SOAPAction': 'http://www.portalfiscal.inf.br/nfe/wsdl/NfeStatusServico4/nfeStatusServicoNF'
                         },
-                        rejectUnauthorized: false
+                        ...this.#config.tls
                     },
                     ...await this.#certTools()
                 }, (res) => {
