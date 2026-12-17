@@ -803,7 +803,12 @@ class Tools {
             }
             pem.readPkcs12(this.#cert.pfx, { p12Password: this.#cert.senha }, (err, myPem) => {
                 if (err) return reject(err); // <-- importante!
-                this.#pem = myPem;
+                // (fork PAC) O `ca` do PKCS#12 é a cadeia do certificado do CLIENTE; no
+                // https.request ele viraria lista de confiança do SERVIDOR e anularia o
+                // config.ca. Fica só o que veio de config.tls.ca (ou os defaults do Node).
+                const { ca: _caCliente, ...semCa } = myPem as any;
+                const caServidor = this.#config.tls && this.#config.tls.ca;
+                this.#pem = (caServidor ? { ...semCa, ca: caServidor } : semCa) as any;
                 resvol(this.#pem);
             });
         })

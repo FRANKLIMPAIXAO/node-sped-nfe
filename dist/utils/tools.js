@@ -749,7 +749,12 @@ async function _Tools_xmlValido(xml, xsd) {
         pem.readPkcs12(__classPrivateFieldGet(this, _Tools_cert, "f").pfx, { p12Password: __classPrivateFieldGet(this, _Tools_cert, "f").senha }, (err, myPem) => {
             if (err)
                 return reject(err); // <-- importante!
-            __classPrivateFieldSet(this, _Tools_pem, myPem, "f");
+            // (fork PAC) O `ca` do PKCS#12 é a cadeia do certificado do CLIENTE; no
+            // https.request ele viraria lista de confiança do SERVIDOR e anularia o
+            // config.ca. Fica só o que veio de config.tls.ca (ou os defaults do Node).
+            const { ca: _caCliente, ...semCa } = myPem;
+            const caServidor = __classPrivateFieldGet(this, _Tools_config, "f").tls && __classPrivateFieldGet(this, _Tools_config, "f").tls.ca;
+            __classPrivateFieldSet(this, _Tools_pem, caServidor ? { ...semCa, ca: caServidor } : semCa, "f");
             resvol(__classPrivateFieldGet(this, _Tools_pem, "f"));
         });
     });
